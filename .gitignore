@@ -2,3 +2,7 @@
 .Rhistory
 .RData
 .Ruserdata
+.Rprofile
+/wrappers/
+/renv/
+renv.lock
