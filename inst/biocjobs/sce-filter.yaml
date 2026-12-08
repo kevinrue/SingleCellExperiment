@@ -9,7 +9,7 @@ description: >
 version: "0.1.0"
 license: MIT
 script: scripts/sce-filter.R
-depends: [anndataR, jsonlite]
+depends: [anndataR, jsonlite, rhdf5]
 
 inputs:
   - name: infile
