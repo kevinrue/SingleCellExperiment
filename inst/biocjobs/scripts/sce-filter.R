@@ -24,24 +24,17 @@ suppressPackageStartupMessages({
 
 sce <- anndataR::read_h5ad(params$infile, as = "SingleCellExperiment")
 
-# Load trusted installed job support code into this job's environment.
+# Until code makes it into the main package (or more likely an extension package),
+# load trusted installed job support code into this job's environment.
 source(system.file("biocjobs", "scripts", "metadata-filters.R",
     package = "SingleCellExperiment", mustWork = TRUE), local = TRUE)
 
 rules <- .read_metadata_filters(params$metadata_filters)
 masks <- .metadata_filter_masks(
     rules, SummarizedExperiment::rowData(sce), SummarizedExperiment::colData(sce))
-sce <- sce[masks$rows, masks$cols, drop = FALSE]
+sce <- sce[masks$rows, masks$cols]
 
-# anndataR::write_h5ad() cannot overwrite an existing output file
-# [Galaxy]: this is necessary because Galaxy creates an empty output file during tests
-if (file.exists(params$outfile)) {
-  file.remove(params$outfile)
-}
-
-tryCatch(anndataR::write_h5ad(sce, params$outfile, compression = "gzip"),
-    error = function(e) stop("H5AD output failed for ", nrow(sce), " retained rows and ",
-        ncol(sce), " retained columns: ", conditionMessage(e), call. = FALSE))
+anndataR::write_h5ad(sce, params$outfile, compression = "gzip", mode = "w")
 
 ## Provenance to the job log.
 message(paste(utils::capture.output(utils::sessionInfo()), collapse = "\n"))
